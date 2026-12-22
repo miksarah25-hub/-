@@ -17,27 +17,34 @@ TYPE_NAMES = {
     "D": "목표 집중형",
     "E": "동기 탐색형"
 }
+TYPE_DESCRIPTIONS = {
+    "A": "스스로 학습 목표와 계획을 세우고 주도적으로 공부하는 유형입니다.",
+    "B": "교사나 강의 등 체계적인 설명과 안내를 통해 학습 효과를 높이는 유형입니다.",
+    "C": "친구와 의견을 나누고 서로 설명하는 과정에서 학습 효과를 높이는 유형입니다.",
+    "D": "명확한 목표와 성취 기준이 있을 때 집중력과 학습 의욕이 높아지는 유형입니다.",
+    "E": "공부의 필요성과 흥미를 발견하는 과정이 학습 참여에 중요한 유형입니다."
+}
 
 # 유형별 학습 방법과 오늘의 미션
 ADVICE = {
     "A": {
-        "method": "이번 주 학습 목표를 직접 정하고, 하루 단위의 작은 계획으로 나누어 실천해 보세요.",
+        "method": "먼저 스스로 학습 목표를 설정하고, 이를 하루 단위의 구체적인 계획으로 나누어 실천해 보세요.\n공부를 마친 후에는 계획한 내용과 실제로 수행한 내용을 비교하며 부족했던 부분을 점검하는 것이 좋습니다.\n자신에게 맞는 학습 순서를 직접 찾아가면서 계획을 지속적으로 수정하면 더욱 효과적인 자기주도학습이 가능합니다.",
         "mission": "오늘 공부할 과목 하나를 정하고, 시작 전에 3단계 학습 계획을 작성한 뒤 완료 여부를 체크하세요."
     },
     "B": {
-        "method": "강의나 교과서의 설명을 들은 뒤 핵심 내용을 자신의 말로 다시 설명하고, 예제에 적용해 보세요.",
+        "method": "새로운 개념을 공부할 때는 교과서나 인터넷 강의 등 체계적인 설명을 먼저 활용해 보세요.\n설명을 들은 뒤에는 핵심 내용을 자신의 말로 다시 정리하고, 관련 예제나 문제에 적용하는 과정이 중요합니다.\n단순히 설명을 반복해서 듣는 데 그치지 않고 스스로 이해한 내용을 설명할 수 있는지 확인하면 학습 효과를 높일 수 있습니다.",
         "mission": "오늘 배운 개념 하나를 선택해 복습한 뒤, 핵심 내용을 세 문장으로 정리하세요."
     },
     "C": {
-        "method": "친구와 서로 한 개념씩 설명하고 질문을 주고받은 뒤, 혼자서 핵심 내용을 다시 정리해 보세요.",
+        "method": "친구와 함께 공부하면서 서로 모르는 내용을 질문하고 설명하는 방식으로 학습해 보세요.\n자신이 알고 있는 내용을 다른 사람에게 설명하면 개념을 정확히 이해했는지 확인할 수 있습니다.\n함께 공부한 이후에는 혼자서 핵심 내용을 다시 정리하고 문제를 풀어 보며 실제 이해도를 점검하는 것이 좋습니다.",
         "mission": "오늘 공부한 내용 중 하나를 친구에게 설명하거나 질문 2개를 만들어 서로 답해 보세요."
     },
     "D": {
-        "method": "구체적인 학습 목표와 완료 기준을 정하고, 짧은 집중 시간 단위로 진행 상황을 확인해 보세요.",
+        "method": "공부를 시작하기 전에 달성하고 싶은 목표와 구체적인 완료 기준을 설정해 보세요.\n목표를 너무 막연하게 정하기보다는 문제 풀이 개수나 학습할 개념의 범위처럼 확인할 수 있는 기준을 활용하는 것이 좋습니다.\n학습이 끝난 후에는 목표 달성 여부와 결과를 기록하여 다음 학습 계획에 반영해 보세요.",
         "mission": "오늘 달성할 수 있는 구체적인 목표 하나를 정하고, 정해진 시간 안에 완료한 뒤 결과를 기록하세요."
     },
     "E": {
-        "method": "관심 있는 주제나 실제 생활과 공부 내용을 연결해 작은 과제부터 시작하고, 실천 후 성취를 기록해 보세요.",
+        "method": "공부를 시작하기 어려울 때는 학습 내용 중 자신이 흥미를 느끼는 부분부터 찾아보세요.\n교과서의 개념을 실제 생활이나 관심 있는 분야와 연결하면 공부해야 하는 이유를 발견하는 데 도움이 됩니다.\n처음부터 많은 양을 공부하기보다는 작은 과제를 실천하고, 새롭게 알게 된 점을 기록하면서 학습 동기를 형성해 보세요.",
         "mission": "오늘 공부할 내용 중 흥미가 생기는 부분 하나를 찾아 15분 동안 탐색하고 새롭게 알게 된 점을 기록하세요."
     }
 }
@@ -118,8 +125,13 @@ QUESTIONS = [
 
 # 검사 초기화
 def reset_test():
+    for i in range(10):
+        st.session_state.pop(f"question_{i}", None)
+
     st.session_state.started = True
     st.session_state.finished = False
+    st.session_state.current_question = 0
+
     st.session_state.answer_orders = [
         random.sample(list("ABCDE"), 5)
         for _ in QUESTIONS
@@ -131,6 +143,8 @@ if "started" not in st.session_state:
 if "finished" not in st.session_state:
     st.session_state.finished = False
 
+if "current_question" not in st.session_state:
+    st.session_state.current_question = 0
 
 # 첫 화면
 if not st.session_state.started:
@@ -147,66 +161,106 @@ if not st.session_state.started:
         reset_test()
         st.rerun()
 
-
 # 질문 화면
 elif not st.session_state.finished:
 
+    i = st.session_state.current_question
+
+    question, options = QUESTIONS[i]
+    order = st.session_state.answer_orders[i]
+
     st.title("나의 학습 습관 알아보기")
 
-    with st.form("survey_form"):
+    # 진행 상황
+    st.progress((i + 1) / len(QUESTIONS))
 
-        answers = []
+    st.caption(f"QUESTION {i+1} / {len(QUESTIONS)}")
 
-        for i, (question, options) in enumerate(QUESTIONS):
+    st.divider()
 
-            st.subheader(f"Q{i+1}. {question}")
+    # 질문
+    st.subheader(f"Q{i+1}. {question}")
 
-            order = st.session_state.answer_orders[i]
+    # 선택지
+    display_options = [
+        f"{chr(65+j)}. {options[t]}"
+        for j, t in enumerate(order)
+    ]
 
-            display_options = [
-                f"{chr(65+j)}. {options[t]}"
-                for j, t in enumerate(order)
-            ]
+    selected = st.radio(
+        "가장 가까운 답변을 선택하세요.",
+        display_options,
+        key=f"question_{i}",
+        index=None
+    )
 
-            selected = st.radio(
-                "가장 가까운 답변을 선택하세요.",
-                display_options,
-                key=f"question_{i}",
-                index=None
-            )
+    st.divider()
 
-            answers.append((selected, order))
+    # 이전 / 다음 버튼
+    col1, col2 = st.columns(2)
 
-            st.divider()
-
-        submitted = st.form_submit_button(
-            "결과 확인하기",
-            type="primary"
-        )
-
-    if submitted:
-
-        if any(answer[0] is None for answer in answers):
-            st.warning("모든 문항에 답변해 주세요.")
-
-        else:
-            scores = {t: 0 for t in "ABCDE"}
-
-            for selected, order in answers:
-                displayed_letter = selected[0]
-                position = ord(displayed_letter) - 65
-                actual_type = order[position]
-                scores[actual_type] += 1
-
-            st.session_state.scores = scores
-            st.session_state.finished = True
+    with col1:
+        if st.button(
+            "← 이전",
+            disabled=(i == 0),
+            use_container_width=True
+        ):
+            st.session_state.current_question -= 1
             st.rerun()
 
+    with col2:
+
+        if i < len(QUESTIONS) - 1:
+
+            if st.button(
+                "다음 →",
+                type="primary",
+                use_container_width=True
+            ):
+
+                if selected is None:
+                    st.warning("답변을 선택해 주세요.")
+
+                else:
+                    st.session_state.current_question += 1
+                    st.rerun()
+
+        else:
+
+            if st.button(
+                "결과 확인하기",
+                type="primary",
+                use_container_width=True
+            ):
+
+                if any(
+                    st.session_state.get(f"question_{j}") is None
+                    for j in range(len(QUESTIONS))
+                ):
+                    st.warning("모든 문항에 답변해 주세요.")
+
+                else:
+
+                    scores = {t: 0 for t in "ABCDE"}
+
+                    for j in range(len(QUESTIONS)):
+
+                        answer = st.session_state[f"question_{j}"]
+
+                        displayed_letter = answer[0]
+                        position = ord(displayed_letter) - 65
+
+                        actual_type = st.session_state.answer_orders[j][position]
+
+                        scores[actual_type] += 1
+
+                    st.session_state.scores = scores
+                    st.session_state.finished = True
+
+                    st.rerun()
 
 # 결과 화면
 else:
-
-    st.title("나의 학습유형 분석 결과")
 
     scores = st.session_state.scores
     max_score = max(scores.values())
@@ -216,14 +270,46 @@ else:
         if scores[t] == max_score
     ]
 
-    if len(top_types) == 1:
-        main_type = top_types[0]
-        st.success(f"당신의 학습 유형은 '{TYPE_NAMES[main_type]}'입니다!")
+    # 가장 높은 유형을 크게 표시
+    st.markdown(
+        "<h1 style='text-align:center; font-size:38px;'>"
+        "나의 학습유형 분석 결과"
+        "</h1>",
+        unsafe_allow_html=True
+    )
 
-    else:
-        names = " + ".join(TYPE_NAMES[t] for t in top_types)
-        st.success(f"당신의 학습 유형은 '{names}' 복합유형입니다!")
+    st.divider()
 
+    names = " + ".join(TYPE_NAMES[t] for t in top_types)
+
+    st.markdown(
+        f"""
+        <div style="
+            text-align:center;
+            padding:25px 10px;
+            border-radius:15px;
+            background-color:rgba(130,100,200,0.12);
+            margin-bottom:20px;
+        ">
+            <div style="font-size:17px; margin-bottom:12px;">
+                당신의 학습 유형은
+            </div>
+            <div style="
+                font-size:32px;
+                font-weight:800;
+                line-height:1.5;
+            ">
+                {names}
+            </div>
+            <div style="font-size:17px; margin-top:8px;">
+                {"복합유형" if len(top_types) > 1 else "유형"}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # 유형별 점수
     st.subheader("유형별 점수")
 
     chart_data = pd.DataFrame({
@@ -235,21 +321,44 @@ else:
 
     st.caption("각 유형의 응답 횟수이며, 총점은 10점입니다.")
 
+    st.divider()
+
+    # 유형의 의미
+    st.subheader("나의 학습 유형 이해하기")
+
+    for t in top_types:
+
+        st.markdown(f"### {TYPE_NAMES[t]}")
+
+        st.write(TYPE_DESCRIPTIONS[t])
+
+    st.divider()
+
+    # 맞춤 학습 방법
     st.subheader("나에게 맞는 학습 방법")
 
     for t in top_types:
-        st.markdown(f"**{TYPE_NAMES[t]}**")
+
+        st.markdown(f"### {TYPE_NAMES[t]}")
+
         st.write(ADVICE[t]["method"])
 
+    st.divider()
+
+    # 오늘의 학습 미션
     st.subheader("오늘의 학습 미션")
 
     for t in top_types:
+
         st.markdown(f"**{TYPE_NAMES[t]} 미션**")
+
         st.info(ADVICE[t]["mission"])
 
     st.divider()
 
-    if st.button("다시 검사하기"):
+    if st.button("다시 검사하기", type="primary"):
+
         st.session_state.started = False
         st.session_state.finished = False
+
         st.rerun()
