@@ -131,6 +131,7 @@ def reset_test():
     st.session_state.started = True
     st.session_state.finished = False
     st.session_state.current_question = 0
+    st.session_state.responses = {}
 
     st.session_state.answer_orders = [
         random.sample(list("ABCDE"), 5)
@@ -171,40 +172,49 @@ elif not st.session_state.finished:
 
     st.title("나의 학습 습관 알아보기")
 
-    # 진행 상황
     st.progress((i + 1) / len(QUESTIONS))
-
     st.caption(f"QUESTION {i+1} / {len(QUESTIONS)}")
 
     st.divider()
 
-    # 질문
     st.subheader(f"Q{i+1}. {question}")
 
-    # 선택지
     display_options = [
         f"{chr(65+j)}. {options[t]}"
         for j, t in enumerate(order)
     ]
 
+    # 이전에 선택한 답변 불러오기
+    saved_answer = st.session_state.responses.get(i)
+
+    selected_index = (
+        display_options.index(saved_answer)
+        if saved_answer in display_options
+        else None
+    )
+
     selected = st.radio(
         "가장 가까운 답변을 선택하세요.",
         display_options,
         key=f"question_{i}",
-        index=None
+        index=selected_index
     )
 
     st.divider()
 
-    # 이전 / 다음 버튼
     col1, col2 = st.columns(2)
 
     with col1:
+
         if st.button(
             "← 이전",
             disabled=(i == 0),
             use_container_width=True
         ):
+
+            if selected is not None:
+                st.session_state.responses[i] = selected
+
             st.session_state.current_question -= 1
             st.rerun()
 
@@ -222,6 +232,7 @@ elif not st.session_state.finished:
                     st.warning("답변을 선택해 주세요.")
 
                 else:
+                    st.session_state.responses[i] = selected
                     st.session_state.current_question += 1
                     st.rerun()
 
@@ -233,31 +244,34 @@ elif not st.session_state.finished:
                 use_container_width=True
             ):
 
-                if any(
-                    st.session_state.get(f"question_{j}") is None
-                    for j in range(len(QUESTIONS))
-                ):
-                    st.warning("모든 문항에 답변해 주세요.")
+                if selected is None:
+                    st.warning("답변을 선택해 주세요.")
 
                 else:
+                    st.session_state.responses[i] = selected
 
-                    scores = {t: 0 for t in "ABCDE"}
+                    if len(st.session_state.responses) != len(QUESTIONS):
+                        st.warning("모든 문항에 답변해 주세요.")
 
-                    for j in range(len(QUESTIONS)):
+                    else:
 
-                        answer = st.session_state[f"question_{j}"]
+                        scores = {t: 0 for t in "ABCDE"}
 
-                        displayed_letter = answer[0]
-                        position = ord(displayed_letter) - 65
+                        for j in range(len(QUESTIONS)):
 
-                        actual_type = st.session_state.answer_orders[j][position]
+                            answer = st.session_state.responses[j]
 
-                        scores[actual_type] += 1
+                            displayed_letter = answer[0]
+                            position = ord(displayed_letter) - 65
 
-                    st.session_state.scores = scores
-                    st.session_state.finished = True
+                            actual_type = st.session_state.answer_orders[j][position]
 
-                    st.rerun()
+                            scores[actual_type] += 1
+
+                        st.session_state.scores = scores
+                        st.session_state.finished = True
+
+                        st.rerun()
 
 # 결과 화면
 else:
