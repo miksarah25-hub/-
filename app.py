@@ -174,9 +174,9 @@ if not st.session_state.started:
 
     st.write("총 10문항 · 약 3분 · 정답은 없습니다.")
     st.info(
-        "응답 결과는 후속 탐구 활동을 위해 기록·분석될 수 있습니다. "
-        "이 페이지는 응답을 서버에 자동 저장하지 않습니다."
-    )
+    "응답 결과는 학습 유형 분석을 위한 후속 탐구 활동에 활용됩니다. "
+    "이름과 학번은 입력받지 않으며, 응답은 분석 목적으로 저장됩니다."
+)
 
     if st.button("검사 시작하기", type="primary"):
         reset_test()
@@ -256,6 +256,7 @@ elif not st.session_state.finished:
                     st.session_state.current_question += 1
                     st.rerun()
 
+       
         else:
 
             if st.button(
@@ -276,6 +277,7 @@ elif not st.session_state.finished:
                     else:
 
                         scores = {t: 0 for t in "ABCDE"}
+                        answers_for_sheet = []
 
                         for j in range(len(QUESTIONS)):
 
@@ -287,11 +289,35 @@ elif not st.session_state.finished:
                             actual_type = st.session_state.answer_orders[j][position]
 
                             scores[actual_type] += 1
+                            answers_for_sheet.append(actual_type)
 
+                        # 가장 높은 점수를 받은 유형 계산
+                        max_score = max(scores.values())
+
+                        top_types = [
+                            t for t in "ABCDE"
+                            if scores[t] == max_score
+                        ]
+
+                        # 주요 학습 유형 이름 생성
+                        main_type = " + ".join(
+                            TYPE_NAMES[t] for t in top_types
+                        )
+
+                        # Google Sheets에 응답 저장
+                        try:
+                            save_response(answers_for_sheet, main_type)
+
+                        except Exception as e:
+                            st.error(f"응답 저장에 실패했습니다: {e}")
+                            st.stop()
+
+                        # 검사 결과 저장
                         st.session_state.scores = scores
                         st.session_state.finished = True
 
                         st.rerun()
+
 
 # 결과 화면
 else:
