@@ -2,6 +2,26 @@
 import streamlit as st
 import random
 import pandas as pd
+import requests
+import uuid
+
+def save_response(answers, main_type):
+
+    url = st.secrets["google_sheet"]["apps_script_url"]
+
+    data = {
+        "id": str(uuid.uuid4()),
+        "answers": answers,
+        "main_type": main_type
+    }
+
+    response = requests.post(
+        url,
+        json=data,
+        timeout=20
+    )
+
+    response.raise_for_status()
 
 st.set_page_config(
     page_title="나의 공부 유형 찾기",
